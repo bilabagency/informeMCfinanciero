@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Financiero - Mauro Croce Team | bi.lab</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- BRAND VARIABLES (Según PDF bi.lab) --- */
+        :root {
+            --brand-black: #161517;       /* Fondo Principal */
+            --brand-dark-grey: #2C2C31;   /* Fondo Secundario */
+            --brand-gold: #DFD6B5;        /* Acentos Financieros */
+            --brand-violet: #5241B0;      /* Acentos de Marca */
+            --brand-white-bright: #FCFCFF; /* Blanco Resplandeciente para textos */
+            --brand-cream: #FFFEFA;       /* Alternativa clara */
+            
+            --font-primary: 'Quicksand', sans-serif; /* Títulos */
+            --font-secondary: 'Archivo', sans-serif; /* Cuerpo */
+        }
+
+        /* --- RESET & BASE --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: #000;
+            color: var(--brand-white-bright);
+            font-family: var(--font-secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- CONTENEDOR 16:9 --- */
+        .presentation-container {
+            width: 100%;
+            max-width: 1280px; 
+            aspect-ratio: 16/9;
+            background-color: var(--brand-black);
+            position: relative;
+            box-shadow: 0 0 50px rgba(82, 65, 176, 0.2);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        /* --- SLIDES --- */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+            /* Fondo sutilmente degradado usando colores de marca */
+            background: radial-gradient(circle at top right, var(--brand-dark-grey) 0%, var(--brand-black) 70%);
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* --- LOGO FLOTANTE --- */
+        .brand-logo {
+            position: absolute;
+            top: 40px;
+            right: 50px;
+            width: 120px;
+            z-index: 20;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2, h3, h4 {
+            font-family: var(--font-primary);
+            color: var(--brand-white-bright);
+        }
+
+        h1 {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: var(--brand-white-bright);
+            text-shadow: 0 0 15px rgba(252, 252, 255, 0.3); /* Resplandor */
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            color: var(--brand-gold);
+            margin-bottom: 40px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--brand-violet);
+        }
+
+        p, li, span, div {
+            color: var(--brand-white-bright); /* FORZAR BLANCO EN TODO */
+        }
+
+        p, li {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        strong, b {
+            font-weight: 600;
+            color: var(--brand-white-bright);
+        }
+
+        .label-gold {
+            color: var(--brand-gold) !important;
+            font-weight: 700;
+        }
+
+        .big-number {
+            font-family: var(--font-primary);
+            font-size: 4.5rem;
+            font-weight: 700;
+            color: var(--brand-white-bright);
+            display: block;
+            margin-top: 10px;
+            text-shadow: 0 0 10px rgba(255,255,255,0.2);
+        }
+
+        .big-number span {
+            font-size: 1.8rem;
+            color: var(--brand-gold);
+            vertical-align: middle;
+            font-weight: 600;
+        }
+
+        /* --- LAYOUTS --- */
+        
+        /* Grid Slide 2 */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .metric-card {
+            background: rgba(44, 44, 49, 0.6); /* Brand dark grey con leve transparencia */
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--brand-violet);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .metric-title {
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--brand-gold) !important;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        /* Lista Slide 3 */
+        .monthly-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .month-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            align-items: center;
+        }
+        .month-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        .month-value {
+            font-family: var(--font-primary);
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: var(--brand-gold) !important;
+        }
+
+        /* Comparativa Slide 5 */
+        .comparison-box {
+            background: rgba(255,255,255,0.03);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid #444;
+        }
+        .comparison-box h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Footer nota */
+        .footer-note {
+            position: absolute;
+            bottom: 30px;
+            left: 80px;
+            font-size: 1rem;
+            color: var(--brand-white-bright) !important; /* Blanco forzado */
+            background: rgba(0,0,0,0.6);
+            padding: 5px 15px;
+            border-radius: 4px;
+            border-left: 3px solid var(--brand-gold);
+        }
+
+        /* --- CONTROLES --- */
+        .nav-buttons {
+            position: absolute;
+            bottom: 40px;
+            right: 60px;
+            z-index: 100;
+            display: flex;
+            gap: 20px;
+        }
+        .btn {
+            background: var(--brand-black);
+            border: 2px solid var(--brand-white-bright);
+            color: var(--brand-white-bright);
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: var(--font-primary);
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover {
+            background: var(--brand-white-bright);
+            color: var(--brand-black);
+            box-shadow: 0 0 15px rgba(255,255,255,0.5);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="presentation-container">
+        
+        <img src="https://wearebilab.com/img/logo.svg" alt="bi.lab Logo" class="brand-logo">
+
+        <div class="slide active">
+            <div style="border-left: 8px solid var(--brand-violet); padding-left: 40px;">
+                <h3 style="color: var(--brand-gold); font-size: 1.5rem; letter-spacing: 3px; margin-bottom: 15px;">REPORTE FINANCIERO</h3>
+                <h1>Mauro Croce<br>Team</h1>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Inversión</h2>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <p><span class="label-gold">Fecha de inicio:</span> 16 de Agosto 2025</p>
+                <p><span class="label-gold">Fecha de cierre:</span> 5 de Enero de 2026</p>
+                
+                <div style="margin-top: 20px; background: rgba(82, 65, 176, 0.2); padding: 30px; border-radius: 15px; width: fit-content; border: 1px solid var(--brand-violet);">
+                    <span style="font-size: 1.2rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Inversión en anuncios</span>
+                    <div class="big-number">2.458,78 <span>USD</span></div>
+                </div>
+            </div>
+            <div class="footer-note">Aclaración: todos los datos se pueden visualizar en el administrador de anuncios de Facebook.</div>
+        </div>
+
+        <div class="slide">
+            <h2>Resultados Visibles</h2>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-title">Conversaciones Iniciadas</div>
+                    <div class="big-number" style="font-size: 3.5rem;">667</div>
+                    <p style="margin:0; font-size: 1.1rem;">Nuevos prospectos</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Costo por Lead</div>
+                    <div class="big-number" style="font-size: 3.5rem;">3,68 <span>USD</span></div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Impresiones</div>
+                    <div class="big-number" style="font-size: 3.5rem;">979.500</div>
+                    <p style="margin:0; font-size: 1.1rem;">Veces que se vieron los anuncios</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Personas Impactadas</div>
+                    <div class="big-number" style="font-size: 3.5rem;">141.000</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Distribución Mensual</h2>
+            <div class="monthly-list">
+                <div class="month-item"><span class="month-name">Agosto</span> <span class="month-value">167,48 USD</span></div>
+                <div class="month-item"><span class="month-name">Septiembre</span> <span class="month-value">678,63 USD</span></div>
+                <div class="month-item"><span class="month-name">Octubre</span> <span class="month-value">482,14 USD</span></div>
+                <div class="month-item"><span class="month-name">Noviembre</span> <span class="month-value">525,77 USD</span></div>
+                <div class="month-item"><span class="month-name">Diciembre</span> <span class="month-value">505,36 USD</span></div>
+                <div class="month-item"><span class="month-name">Enero</span> <span class="month-value">99,40 USD</span></div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Observaciones de Pago</h2>
+            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 50px; align-items: center;">
+                <div>
+                    <p style="font-size: 1.4rem; margin-bottom: 25px;">Pagos computados:</p>
+                    <ul style="list-style: none; font-size: 1.3rem;">
+                        <li style="margin-bottom: 15px; border-bottom: 1px solid #555; padding-bottom: 5px;">
+                            <span style="color:var(--brand-violet); font-weight:700; margin-right: 15px;">5/8/25</span> 500 USD
+                        </li>
+                        <li style="margin-bottom: 15px; border-bottom: 1px solid #555; padding-bottom: 5px;">
+                            <span style="color:var(--brand-violet); font-weight:700; margin-right: 15px;">22/10/25</span> 300 USD
+                        </li>
+                        <li style="margin-bottom: 15px; border-bottom: 1px solid #555; padding-bottom: 5px;">
+                            <span style="color:var(--brand-violet); font-weight:700; margin-right: 15px;">30/10/25</span> 200 USD
+                        </li>
+                        <li style="margin-bottom: 15px; border-bottom: 1px solid #555; padding-bottom: 5px;">
+                            <span style="color:var(--brand-violet); font-weight:700; margin-right: 15px;">10/11/25</span> 500 USD
+                        </li>
+                    </ul>
+                </div>
+                <div style="background: var(--brand-gold); color: var(--brand-black); padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 0 20px rgba(223, 214, 181, 0.3);">
+                    <h3 style="color: var(--brand-black); font-size: 1.5rem; margin-bottom: 10px;">SALDO NO ABONADO</h3>
+                    <div style="font-size: 4rem; font-weight: 700; font-family: var(--font-primary);">958,78</div>
+                    <div style="font-weight: 600; font-size: 1.2rem;">USD</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Términos de Pago</h2>
+            <p style="font-size: 1.2rem; margin-bottom: 30px; font-style: italic;">Notamos cuestiones desprolijas de parte de ambas empresas:</p>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <div class="comparison-box" style="border-top: 4px solid var(--brand-violet);">
+                    <h3 style="color: var(--brand-violet);">bi.lab</h3>
+                    <p>No entregamos comprobantes de pagos.</p>
+                    <p style="font-weight: 300; margin-top: 10px; border-top: 1px solid #555; padding-top: 10px;">El cómputo corresponde a una anotación interna.</p>
+                </div>
+                <div class="comparison-box" style="border-top: 4px solid var(--brand-gold);">
+                    <h3 style="color: var(--brand-gold) !important;">Mauro Croce Team</h3>
+                    <p>El atraso en pagos generó desprolijidad en el trackeo de gastos.</p>
+                    <p style="font-weight: 300; margin-top: 10px; border-top: 1px solid #555; padding-top: 10px;">Inversión de capital de bi.lab para sostener el servicio.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Propuesta de Pago</h2>
+            <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 30px;">
+                
+                <div style="background: #232328; border: 1px solid var(--brand-violet); padding: 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="color: var(--brand-violet); font-weight: 700; font-size: 1.5rem; margin-bottom: 5px;">10/01</div>
+                        <div style="font-size: 1.1rem;">Pago anuncios Enero y Diciembre</div>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-primary);">604,76 <span style="font-size: 1.2rem; color: var(--brand-gold);">USD</span></div>
+                </div>
+
+                <div style="background: #2a2a2f; border: 1px solid var(--brand-gold); padding: 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="color: var(--brand-gold); font-weight: 700; font-size: 1.5rem; margin-bottom: 5px;">10/02</div>
+                        <div style="font-size: 1.1rem;">Abono del saldo pendiente</div>
+                    </div>
+                    <div style="font-size: 2.5rem; font-weight: 700; font-family: var(--font-primary);">354 <span style="font-size: 1.2rem; color: var(--brand-gold);">USD</span></div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="slide">
+            <div style="text-align: center;">
+                <h1 style="font-size: 6rem; letter-spacing: 5px; text-transform: uppercase;">Gracias</h1>
+                <div style="width: 80px; height: 5px; background: var(--brand-violet); margin: 30px auto;"></div>
+                <h3 style="font-size: 2rem; color: var(--brand-white-bright); font-weight: 400; letter-spacing: 2px;">Equipo bi.lab</h3>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn" onclick="changeSlide(-1)">Anterior</button>
+            <button class="btn" onclick="changeSlide(1)">Siguiente</button>
+        </div>
+
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function changeSlide(direction) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + direction + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
